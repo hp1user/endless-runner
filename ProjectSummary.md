@@ -238,6 +238,23 @@ This document serves as the master technical blueprint and living knowledge base
       - Modular swept-collision controller, bounded pools, optional raycast-gated ground-skimming; existing two-lane attack and supplied damage preserved.
       - Isolated test scene plus actual boss Main Camera portrait flight/splash inspection completed. Collision/lifecycle/skimming/pool-limit validation passed. Android device performance and player build remain unverified.
       - Details: `Assets/VFX/AcidSpitAdvanced/README.md`; evidence: `Captures/AcidSpitAdvanced/`.
+   22. **3D Weapon Models & Color-Coded Ammo Visual Overhaul (2026-11-27)**:
+      - Replaced generic flat crate drop models with the **actual 3D weapon models** corresponding to the gun being dropped (Assault Rifle M4, SMG, Shotgun, Sniper AWM, Minigun/LMG, RPG, Grenade Launcher).
+      - Replaced primitive cube ammo drops with the military **Ammo Box (`AmmoBoxLarge`)** model featuring **category-specific color tinting** (Teal AR, Blue SMG, Orange Shotgun, Purple Sniper, Gold Minigun, Red Rocket, Green Grenade, Silver Pistol).
+      - Added smooth continuous 3D rotation ($60^\circ/\text{s}$ for weapons, $45^\circ/\text{s}$ for ammo) and vertical hovering bob animation in `LootItem.cs`.
+      - Expanded collision triggers ($2.5\text{m} \times 2.5\text{m}$ for weapons, $2.0\text{m} \times 2.0\text{m}$ for ammo) for effortless highway collection and verified track speed synchronization ($15\text{ m/s}$).
+      - Preserved exact prefab root GameObject fileIDs matching scene bindings in `GameView_EndlessRunner.unity`, ensuring `LootManager`'s weapon and ammo pools resolve without missing object references.
+   23. **Toon-Style Ammo Boxes Integration & Scale Tuning (2026-11-27)**:
+      - Replaced small/flat ammo drops with the newly imported **Toon Style Ammo Boxes** (`Assets/3d/Weapons/ammo-boxes-toon-style/`).
+      - Scaled the visual models to **7x scale** (`localScale = (7, 7, 7)`) elevated at $Y = 0.85\text{m}$ with a generous $5.0\text{m} \times 4.0\text{m} \times 5.0\text{m}$ trigger collider for prominent visibility from afar at high gameplay speeds.
+      - Reverted weapon drops back to standard **1x normal scale** (`localScale = (1, 1, 1)`).
+      - Assigned category-specific hand-painted toon textures (`lambert1_Base_Color*.png`) to URP Lit materials: Teal (AR), Green (SMG), Purple (Shotgun), Yellow (Pistol/Sniper), and Red (Minigun/Rocket/Grenade).
+      - Rebuilt all 8 ammo drop prefabs using direct, native Unity `MeshFilter`/`MeshRenderer` linking directly to box sub-meshes inside `Ammo Boxes.fbx` while strictly preserving scene root fileIDs for 100% collision and spawning integrity.
+      - **Data Manager Integration**: Added a dedicated **Loot & Drops** tab to `DataManagerWindow.cs` (`Tools > Endless Runner > Data Manager`), enabling one-stop visual scaling, spin/bob animation tuning, trigger collider sizing, and drop stat adjustments directly in the editor.
+   24. **Ammo Visual Scale (25x) & BoxCollider Standardization (2026-11-27)**:
+      - Standardized visual model scale to **(25, 25, 25)** across all 8 toon ammo drop prefabs (Ammo_AR, Ammo_Grenade, Ammo_Minigun, Ammo_Pistol, Ammo_Rocket, Ammo_Shotgun, Ammo_SMG, Ammo_Sniper) for high arcade visual presence.
+      - Standardized trigger BoxCollider to Size: (0.5, 0.5, 0.5) and Center: (0, 1.8, 0) with IsTrigger: true.
+      - **Project Window Cleanup**: Identified and resolved duplicate .prefab items shown with white document icons in Unity's Project view. Relocated all .backup files from Assets/ into _ProjectBackups/ outside the asset pipeline, ensuring Unity only imports and displays native prefab assets. Updated .gitignore accordingly.
 - **Next Potential Steps / Open Tasks:**
   - Play-testing in Unity Editor to evaluate gameplay balance for weapon drops, ammo replenishment, and armor siphon sustainability.
   - Testing boss combat on road chunks using `BossCheckpointSystem.JumpToBossCheckpoint(5)`.

@@ -255,5 +255,7 @@ public class LootManager : MonoBehaviour
         {
             droppedScript.Initialize(prefabToDrop, itemDirection, itemDespawnThreshold);
         }
+
+        Debug.Log($"<color=cyan>[LootManager]</color> Dropped '{prefabToDrop.name}' in lane {chosenLaneIndex} (Roll: {roll:F1}%, WeaponChance: {weaponDropChance}%)");
     }
 }

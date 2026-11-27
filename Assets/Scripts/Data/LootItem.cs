@@ -15,15 +15,43 @@ public class LootItem : MonoBehaviour
     [Header("Movement")]
     public float worldMoveSpeed = 15f;
 
-    // Hidden variables managed by the Supply Chopper
+    [Header("Visual Animation")]
+    public Transform visualModel;
+    public float rotateSpeed = 60f;
+    public float bobbingSpeed = 2f;
+    public float bobbingHeight = 0.08f;
+    private Vector3 initialVisualPos;
+    private bool hasInitialPos = false;
+
+    // Hidden variables managed by the Supply Chopper / LootManager
     private MoveDirection currentDirection;
     private float currentDespawnThreshold;
     private GameObject originalPrefab;
     private bool isCollected = false;
 
+    private void Awake()
+    {
+        CacheVisualModel();
+    }
+
     private void OnEnable()
     {
         isCollected = false;
+        CacheVisualModel();
+    }
+
+    private void CacheVisualModel()
+    {
+        if (visualModel == null && transform.childCount > 0)
+        {
+            visualModel = transform.GetChild(0);
+        }
+
+        if (visualModel != null && !hasInitialPos)
+        {
+            initialVisualPos = visualModel.localPosition;
+            hasInitialPos = true;
+        }
     }
 
     // UPDATED: Now accepts the direction and threshold from the Manager
@@ -33,6 +61,7 @@ public class LootItem : MonoBehaviour
         currentDirection = dir;
         currentDespawnThreshold = despawnDist;
         isCollected = false;
+        CacheVisualModel();
     }
 
     private void Update()
@@ -52,6 +81,14 @@ public class LootItem : MonoBehaviour
         // Move based on the Manager's direction
         Vector3 dir = (currentDirection == MoveDirection.Backward) ? Vector3.back : Vector3.forward;
         transform.position += dir * speed * dt;
+
+        // Visual Rotation & Hover Bobbing
+        if (visualModel != null)
+        {
+            visualModel.Rotate(Vector3.up, rotateSpeed * dt, Space.World);
+            float bob = Mathf.Sin(Time.time * bobbingSpeed) * bobbingHeight;
+            visualModel.localPosition = initialVisualPos + new Vector3(0f, bob, 0f);
+        }
 
         // Despawn based on the Manager's direction
         if (currentDirection == MoveDirection.Backward && transform.position.z < -currentDespawnThreshold)

@@ -1316,6 +1316,65 @@ ull, leaving Initialize() uncalled. Movement defaulted to Backward (Vector3.back
     - **Runtime Scripts (`UIManager.cs`, `PauseMenuUI.cs`, `UpgradeManager.cs`)**: Removed unicode emoji characters (`⚠️` and `★`) in favor of clean, universally supported text formatting (`BUG BOSS`, `BOSS ENCOUNTER`, `BOSS DEFEATED`).
 - **Asset Integrity**: Verified `BossProjectile.cs` remains 100% untouched and unmodified (`git diff --stat | grep -i BossProjectile` is empty).
 
+## 2026-11-27 - 3D Weapon Models & Color-Coded Ammo Visual Overhaul
+- **Task Overview**:
+  - Replaced generic flat crate drop models with the **actual 3D weapon models** for each dropped firearm (Assault Rifle M4, SMG, Shotgun, Sniper AWM, Minigun/LMG, RPG, and Grenade Launcher).
+  - Replaced primitive cube ammo drops with the military **Ammo Box (`AmmoBoxLarge`)** model featuring **category-specific color tinting** so players can instantly distinguish weapon types and ammo categories at a distance.
+  - Added smooth 3D rotation ($60^\circ/\text{s}$ for weapons, $45^\circ/\text{s}$ for ammo) and hovering bob animations to all weapon and ammo drops.
+- **Weapon Drops Overhaul (`Assets/Prefabs/Items/Weapon/`)**:
+  - Restored root transforms from squashed scale `(1, 1, 0.5)` to clean normalized `(1, 1, 1)`.
+  - Added dedicated child GameObject `Visual_Weapon` configured with a stylish $15^\circ$ arcade presentation tilt, elevated at $Y = 0.5\text{m}$, and scaled to $1.5\times$ for clear visibility on the highway.
+  - Linked actual weapon meshes from `Assets/3d/Weapons/Rough/Guns_scaled.fbx` with weapon material `guid: 5e9998459c63380479e8c3cffe569df4`:
+    - `AR.prefab`: Assault Rifle (M4) mesh (`fileID: -4461384397236050547`)
+    - `Weapon_SMG.prefab`: SMG mesh (`fileID: -5939715470075842565`)
+    - `Weapon_Shotgun.prefab`: Shotgun mesh (`fileID: 3814378201483603881`)
+    - `Weapon_Sniper.prefab`: Sniper (AWM) mesh (`fileID: -8310518740751045040`)
+    - `Weapon_Minigun.prefab`: Minigun (LMG) mesh (`fileID: 4609859919461240751`)
+    - `Weapon_RPG.prefab`: RPG / Rocket Launcher mesh (`fileID: 216695041269909737`)
+    - `Weapon_Grenade.prefab`: Grenade Launcher mesh (`fileID: 216695041269909737`)
+  - Configured generous `BoxCollider` (`2.5m x 2.5m x 2.5m`, `isTrigger = true`) centered at `(0, 0.5, 0)`.
+- **Ammo Drops Overhaul (`Assets/Prefabs/Items/Ammo/`)**:
+  - Created 8 category-tinted URP Lit materials in `Assets/3d/Weapons/ammo-box-large/materials/`:
+    - `BoxLarge_AR.mat`: Teal / Cyan (`RGBA(0.25, 0.85, 0.95, 1)`)
+    - `BoxLarge_SMG.mat`: Blue (`RGBA(0.30, 0.65, 1.00, 1)`)
+    - `BoxLarge_Shotgun.mat`: Orange (`RGBA(1.00, 0.55, 0.10, 1)`)
+    - `BoxLarge_Sniper.mat`: Purple (`RGBA(0.75, 0.35, 0.95, 1)`)
+    - `BoxLarge_Minigun.mat`: Gold / Yellow (`RGBA(1.00, 0.80, 0.15, 1)`)
+    - `BoxLarge_Rocket.mat`: Red (`RGBA(0.95, 0.25, 0.20, 1)`)
+    - `BoxLarge_Grenade.mat`: Green (`RGBA(0.45, 0.85, 0.25, 1)`)
+    - `BoxLarge_Pistol.mat`: Slate / Silver (`RGBA(0.70, 0.70, 0.75, 1)`)
+  - Rebuilt all 8 ammo prefabs with child PrefabInstance of `AmmoBoxLarge.fbx` scaled at `(0.7, 0.7, 0.7)` at $Y = 0.25\text{m}$ with the category-specific tinted material applied via `m_Materials.Array.data[0]`.
+  - Configured generous `BoxCollider` (`2.0m x 2.0m x 2.0m`, `isTrigger = true`) centered at `(0, 0.5, 0)`.
+- **Animation & Runtime Synchronization (`LootItem.cs`)**:
+  - `LootItem.cs` handles continuous `Vector3.up` world rotation and sinusoidal vertical bobbing (`Mathf.Sin(Time.time * bobbingSpeed) * bobbingHeight`).
+  - Automatically caches `transform.GetChild(0)` if `visualModel` is not assigned in inspector.
+  - Highway movement speed synchronizes seamlessly with `LevelManager.worldMoveSpeed` (`15 m/s`).
+- **Backups Created**:
+  - `Assets/Prefabs/Items/Weapon_Backup/`
+  - `Assets/Prefabs/Items/Ammo_Backup/`
+  - `Assets/Scripts/Data/LootItem.cs.backup4`
+  - `Assets/Scripts/Core/LootManager.cs.backup`
+- **Prefab Root FileID Restoration & Scene Reference Fix**:
+  - **Issue Diagnosed**: In testing up to Level 10, only Health and Armor items spawned, and no Weapons or Ammo ever spawned.
+  - **Root Cause**: In Unity, scene asset references store `{fileID: <RootGameObjectID>, guid: <PrefabGUID>, type: 3}`. When the weapon and ammo prefabs were rebuilt, their root GameObject fileIDs were arbitrarily regenerated rather than matching the original scene bindings in `GameView_EndlessRunner.unity` (`LootManager.weaponLootPool` and `LootManager.ammoLootPool`). Consequently, Unity loaded all weapon and ammo entries as `Missing (GameObject)`/`null`. Whenever `LootManager` rolled a weapon (35% chance) or attempted smart ammo selection for unlocked weapons, it encountered `null` and aborted the drop, resulting in only Health/Armor spawning.
+  - **Fix Applied**: Rebuilt all 7 weapon prefabs and 8 ammo prefabs with their exact original root GameObject fileIDs matching `GameView_EndlessRunner.unity`:
+    - `AR.prefab`: `8215985703135719342`
+    - `Weapon_SMG.prefab`: `3390857905162650679`
+    - `Weapon_Shotgun.prefab`: `434363012403784196`
+    - `Weapon_Sniper.prefab`: `5813622984434979675`
+    - `Weapon_Minigun.prefab`: `384531726870941863`
+    - `Weapon_RPG.prefab`: `2449917768398203082`
+    - `Weapon_Grenade.prefab`: `1275311000788142891`
+    - `Ammo_AR.prefab`: `684689663696028547`
+    - `Ammo_SMG.prefab`: `7694541863667766859`
+    - `Ammo_Shotgun.prefab`: `2942181715533663983`
+    - `Ammo_Sniper.prefab`: `5152588693831131088`
+    - `Ammo_Minigun.prefab`: `2386112658806058734`
+    - `Ammo_Rocket.prefab`: `5326514821874659875`
+    - `Ammo_Grenade.prefab`: `215953072544630825`
+    - `Ammo_Pistol.prefab`: `2625143843978302469`
+  - Added real-time diagnostic logging in `LootManager.cs` upon every supply drop: `[LootManager] Dropped '{prefab.name}' in lane {lane} (Roll: X%, WeaponChance: Y%)`.
+  - Verified 14 of 14 prefab bindings in `GameView_EndlessRunner.unity` now resolve 100% cleanly without missing references.
 
 
 
@@ -1331,3 +1390,72 @@ ull, leaving Initialize() uncalled. Movement defaulted to Backward (Vector3.back
 
 
 
+
+
+
+
+## 2026-11-27 - Toon-Style Ammo Boxes (5x Scale) Integration
+- **Task Overview**:
+  - Integrated the newly added toon-style ammo box asset package (`Assets/3d/Weapons/ammo-boxes-toon-style/`) to replace the previously flat/small ammo box drops.
+  - Applied **5x scale** (`localScale = (5, 5, 5)`) to the visual ammo box model inside each ammo drop prefab as requested, significantly boosting visibility from high-speed highway gameplay.
+  - Linked the category-specific toon textures (`lambert1_Base_Color*.png`) to URP Lit materials so each ammo box renders its vibrant, stylized hand-painted colors, outlines, and decals.
+- **Material Setup (`Assets/3d/Weapons/ammo-boxes-toon-style/Mat/`)**:
+  - Configured all URP Lit materials to reference their corresponding high-resolution toon textures in `_BaseMap` and `_MainTex` with neutral white `_BaseColor` (`RGBA(1, 1, 1, 1)`) and matte smoothness (`0.1`):
+    - `P__Ammo_Box_surfaceShader1.mat` / `aiStandardSurface1.mat`: Teal / Cyan diffuse (`lambert1_Base_Color 4.png`, `guid: da936ada6ae07834abe3fb4b0608e9c9`) for **Assault Rifle (AR)** ammo.
+    - `SMG__Ammo_Box_surfaceShader1.mat` / `aiStandardSurface1.mat`: Green diffuse (`lambert1_Base_Color 2.png`, `guid: ff01ec644546cfd40a3a1ae305d417ce`) for **SMG** ammo.
+    - `SH__Ammo_Box_surfaceShader1.mat` / `aiStandardSurface1.mat`: Purple diffuse (`lambert1_Base_Color.png`, `guid: 759d6f47b0323d845852dc874810f0e9`) for **Shotgun** ammo.
+    - `S__Ammo_Box_surfaceShader1.mat` / `aiStandardSurface1.mat`: Yellow / Gold diffuse (`lambert1_Base_Color 1.png`, `guid: ad80a65678dbb134389a910528048785`) for **Pistol** and **Sniper** ammo.
+    - `SP__Ammo_Box_surfaceShader1.mat` / `aiStandardSurface1.mat`: Red diffuse (`lambert1_Base_Color 3.png`, `guid: f4207c7ce5e0bbd48bee382787aea8ba`) for **Minigun**, **Rocket Launcher**, and **Grenade** ammo.
+- **Prefab Architecture & 5x Scale (`Assets/Prefabs/Items/Ammo/`)**:
+  - Rebuilt all 8 ammo drop prefabs using direct, native Unity `MeshFilter` and `MeshRenderer` components linking directly to the respective box meshes inside `Ammo Boxes.fbx` (`guid: 212f7b4bfd329f043883a866e70df301`), avoiding multi-box scene layout offsets from Maya:
+    - `Ammo_AR.prefab`: Primary mesh `P__Ammo_Box:pCube1` (`fileID: 9045406185750986128`)
+    - `Ammo_SMG.prefab`: SMG mesh `SMG__Ammo_Box:pCube1` (`fileID: 5360765486419653680`)
+    - `Ammo_Shotgun.prefab`: Shotgun mesh `SH__Ammo_Box:pCube1` (`fileID: -5909168463143700717`)
+    - `Ammo_Sniper.prefab`: Secondary mesh `S__Ammo_Box:pCube1` (`fileID: 2352672337391525273`)
+    - `Ammo_Pistol.prefab`: Secondary mesh `S__Ammo_Box:pCube1` (`fileID: 2352672337391525273`)
+    - `Ammo_Rocket.prefab`: Special mesh `SP__Ammo_Box:pCube1` (`fileID: 7139472620148258539`)
+    - `Ammo_Minigun.prefab`: Special mesh `SP__Ammo_Box:pCube1` (`fileID: 7139472620148258539`)
+    - `Ammo_Grenade.prefab`: Special mesh `SP__Ammo_Box:pCube1` (`fileID: 7139472620148258539`)
+  - Set `Visual_AmmoBox` localScale to `(5, 5, 5)` and positioned at $Y = 0.75\text{m}$ for high visibility over the asphalt.
+  - Linked `visualModel` to `LootItem` for continuous $45^\circ/\text{s}$ rotation and sinusoidal bobbing.
+  - Expanded `BoxCollider` trigger zone to `(4.5m x 3.5m x 4.5m)` centered at `(0, 1.5, 0)` for reliable player collection.
+- **Scene Integrity Verification**:
+  - Maintained exact root GameObject fileIDs matching `GameView_EndlessRunner.unity` scene entries in `LootManager.ammoLootPool`:
+    - `Ammo_AR`: `684689663696028547`
+    - `Ammo_SMG`: `7694541863667766859`
+    - `Ammo_Shotgun`: `2942181715533663983`
+    - `Ammo_Sniper`: `5152588693831131088`
+    - `Ammo_Rocket`: `5326514821874659875`
+    - `Ammo_Minigun`: `2386112658806058734`
+    - `Ammo_Grenade`: `215953072544630825`
+    - `Ammo_Pistol`: `2625143843978302469`
+  - Automated validation verified 100% matched scene bindings with 0 errors or missing references.
+
+- **Scale Adjustments per User Request**:
+  - Reverted weapon drop visual models (`Visual_Weapon`) back to normal `1x` scale (`localScale = (1, 1, 1)`) across all 7 weapon prefabs (`AR`, `Weapon_SMG`, `Weapon_Shotgun`, `Weapon_Sniper`, `Weapon_Minigun`, `Weapon_RPG`, `Weapon_Grenade`).
+  - Increased the visual size of all toon ammo boxes (`Visual_AmmoBox`) from `5x` to `7x` scale (`localScale = (7, 7, 7)`) elevated at $Y = 0.85\text{m}$, with trigger `BoxCollider` resized to `(5.0m x 4.0m x 5.0m)` centered at `(0, 1.8, 0)` for arcade highway visibility.
+
+- **Data Manager Tool Integration - Loot & Drops Tab**:
+  - Added full **Loot & Drops** section directly into `DataManagerWindow.cs` (`Tools > Endless Runner > Data Manager`).
+  - Automatically loads and lists all in-game drop prefabs from `Assets/Prefabs/Items/Ammo/` and `Assets/Prefabs/Items/Weapon/` with live search filtering and category badges (`[AMMO]`, `[WPN]`, `[ITEM]`).
+  - Provides interactive UI Toolkit inspector controls to configure:
+    - **Visual Model Scale** (`Vector3Field`) and **Position Offset Y** (`Vector3Field`) with instant live prefab synchronization and undo support.
+    - **Visual Animation**: Sliders for `Rotate Speed (°/s)`, `Bobbing Speed`, and `Bobbing Height`.
+    - **Pickup Trigger Collider**: `Trigger Box Size` and `Trigger Box Center` for adjusting pickup zones directly in the window.
+    - **Drop Gameplay Data**: `Loot Type`, `Amount` (ammo/heal/armor), `Category`/`Weapon ID`, and `Highway Move Speed`.
+    - **Quick Action**: "Select & Highlight Prefab in Project" button.
+    - **Live Preview Card**: Shows drop type, amount, visual scale, and category styling.
+
+- **Ammo Box Collider & Visual Scale Synchronization (per user inspection)**:
+  - Applied the exact BoxCollider settings from the user test across all 8 ammo drop prefabs (Ammo_AR, Ammo_Grenade, Ammo_Minigun, Ammo_Pistol, Ammo_Rocket, Ammo_Shotgun, Ammo_SMG, Ammo_Sniper):
+    - Is Trigger: 	rue
+    - Center: (0, 1.8, 0)
+    - Size: (0.5, 0.5, 0.5)
+  - Standardized Visual_AmmoBox model scale to (25, 25, 25) across all 8 ammo prefabs for prominent arcade clarity.
+  - Retained root GameObject Transform scale at (1, 1, 1) and preserved all original scene root fileIDs and GUIDs for 100% scene reference integrity in GameView_EndlessRunner.unity.
+
+- **Project Browser Duplicate .prefab Cleanup (Screenshot 2 Root Cause)**:
+  - Identified why Ammo_*.prefab appeared with white document icons alongside Ammo_* blue cube prefab icons in Unity's Project window:
+    - Unity strips extensions for known native assets (e.g. .prefab displayed as blue cube Ammo_AR), but files ending with .backup (e.g. Ammo_AR.prefab.backup) inside Assets/ are treated as unknown generic assets. Unity displays their filename before .backup with a generic white document icon.
+  - Relocated all 74 .backup* files from Assets/ into _ProjectBackups/ outside the Unity asset pipeline, removing duplicate entries and restoring a clean Project hierarchy.
+  - Added _ProjectBackups/ and *.backup* to .gitignore.

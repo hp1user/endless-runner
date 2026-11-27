@@ -55,7 +55,12 @@ public class DataManagerWindow : EditorWindow
     private BuffModalSettings _buffModalSettings;
     private ToolbarMenu _dataTypeMenu;
 
-    private enum DataType { UpgradeCard, Weapon, Enemy, Audio, DamageNumbers, BuffModal }
+        // Loot & Drops Support
+    private List<GameObject> _lootDropPrefabs = new List<GameObject>();
+    private List<GameObject> _filteredLootDrops = new List<GameObject>();
+    private GameObject _selectedLootDrop;
+
+    private enum DataType { UpgradeCard, Weapon, Enemy, Audio, DamageNumbers, BuffModal, LootDrops }
     private DataType _currentDataType = DataType.UpgradeCard;
 
     [MenuItem("Tools/Endless Runner/Data Manager")]
@@ -113,6 +118,7 @@ public class DataManagerWindow : EditorWindow
         _dataTypeMenu.menu.AppendAction("Audio & Sound System", (a) => SetDataType(DataType.Audio), (a) => _currentDataType == DataType.Audio ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
         _dataTypeMenu.menu.AppendAction("Damage Numbers", (a) => SetDataType(DataType.DamageNumbers), (a) => _currentDataType == DataType.DamageNumbers ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
         _dataTypeMenu.menu.AppendAction("Active Buffs UI & Theme", (a) => SetDataType(DataType.BuffModal), (a) => _currentDataType == DataType.BuffModal ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
+        _dataTypeMenu.menu.AppendAction("Loot & Drops", (a) => SetDataType(DataType.LootDrops), (a) => _currentDataType == DataType.LootDrops ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
         
         _itemListView.makeItem = () => 
         {
@@ -166,6 +172,14 @@ public class DataManagerWindow : EditorWindow
                         {
                             _itemListView.SetSelection(i);
                             OnItemSelected(new object[] { _filteredEnemies[i] });
+                        }
+                    }
+                    else if (_currentDataType == DataType.LootDrops)
+                    {
+                        if (i >= 0 && i < _filteredLootDrops.Count && _filteredLootDrops[i] != null)
+                        {
+                            _itemListView.SetSelection(i);
+                            OnItemSelected(new object[] { _filteredLootDrops[i] });
                         }
                     }
                     else
@@ -243,6 +257,43 @@ public class DataManagerWindow : EditorWindow
                     });
 
                     deleteBtn.clickable = new Clickable(() => DeleteEnemy(enemy));
+                }
+            }
+            else if (_currentDataType == DataType.LootDrops)
+            {
+                if (i < _filteredLootDrops.Count && _filteredLootDrops[i] != null)
+                {
+                    var prefab = _filteredLootDrops[i];
+                    var loot = prefab.GetComponent<LootItem>();
+                    label.text = prefab.name;
+                    label.style.display = DisplayStyle.Flex;
+
+                    badge.style.display = DisplayStyle.Flex;
+                    badge.ClearClassList();
+                    badge.AddToClassList("badge");
+
+                    if (loot != null)
+                    {
+                        switch (loot.type)
+                        {
+                            case LootItem.LootType.Weapon:
+                                badge.text = "WPN";
+                                badge.AddToClassList("badge-boss");
+                                break;
+                            case LootItem.LootType.Ammo:
+                                badge.text = "AMMO";
+                                badge.AddToClassList("badge-elite");
+                                break;
+                            case LootItem.LootType.Health:
+                            case LootItem.LootType.Armor:
+                                badge.text = "ITEM";
+                                badge.AddToClassList("badge-standard");
+                                break;
+                        }
+                    }
+
+                    renameBtn.style.display = DisplayStyle.None;
+                    deleteBtn.style.display = DisplayStyle.None;
                 }
             }
             else
@@ -404,6 +455,7 @@ public class DataManagerWindow : EditorWindow
         _currentDataType = newType;
         _selectedItem = null;
         _selectedEnemy = null;
+        _selectedLootDrop = null;
         _inspectorContainer.Clear();
         ClearPreview();
         if (_itemListView != null) _itemListView.ClearSelection();
@@ -418,6 +470,7 @@ public class DataManagerWindow : EditorWindow
                 DataType.Audio => "Data Type: Audio",
                 DataType.DamageNumbers => "Data Type: Damage Numbers",
                 DataType.BuffModal => "Data Type: Buffs UI & Theme",
+                DataType.LootDrops => "Data Type: Loot & Drops",
                 _ => "Data Type"
             };
         }
@@ -432,6 +485,7 @@ public class DataManagerWindow : EditorWindow
                 DataType.Audio => "Audio & Sound System",
                 DataType.DamageNumbers => "Damage Numbers",
                 DataType.BuffModal => "Buff Modal Config",
+                DataType.LootDrops => "Loot & Drop Items",
                 _ => "Items"
             };
         }
@@ -446,6 +500,7 @@ public class DataManagerWindow : EditorWindow
                 DataType.Audio => "Soundtrack & Audio Controls",
                 DataType.DamageNumbers => "Damage Numbers Preview",
                 DataType.BuffModal => "Sci-Fi Tablet Preview",
+                DataType.LootDrops => "Drop Item Preview",
                 _ => "Preview"
             };
         }
@@ -460,6 +515,7 @@ public class DataManagerWindow : EditorWindow
                 DataType.Audio => "Audio System Active",
                 DataType.DamageNumbers => "Damage Numbers Config",
                 DataType.BuffModal => "Buff Modal Settings",
+                DataType.LootDrops => "Loot & Drops Active",
                 _ => "New Item"
             };
         }
@@ -655,6 +711,10 @@ public class DataManagerWindow : EditorWindow
             _items.Clear();
             if (_buffModalSettings != null) _items.Add(_buffModalSettings);
         }
+        else if (_currentDataType == DataType.LootDrops)
+        {
+            LoadLootDropPrefabs();
+        }
         else
         {
             _items.Clear();
@@ -669,6 +729,30 @@ public class DataManagerWindow : EditorWindow
         }
         
         FilterList(_searchField != null ? _searchField.value : "");
+    }
+
+        private void LoadLootDropPrefabs()
+    {
+        _lootDropPrefabs.Clear();
+        string[] folders = new string[] { "Assets/Prefabs/Items/Ammo", "Assets/Prefabs/Items/Weapon" };
+        foreach (var folder in folders)
+        {
+            if (Directory.Exists(folder))
+            {
+                var files = Directory.GetFiles(folder, "*.prefab");
+                foreach (var file in files)
+                {
+                    if (file.EndsWith(".backup") || file.Contains(".backup")) continue;
+                    string assetPath = file.Replace("\\", "/");
+                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+                    if (prefab != null && prefab.GetComponent<LootItem>() != null)
+                    {
+                        _lootDropPrefabs.Add(prefab);
+                    }
+                }
+            }
+        }
+        _lootDropPrefabs = _lootDropPrefabs.OrderBy(p => p.name).ToList();
     }
 
     private void FilterList(string query)
@@ -699,6 +783,36 @@ public class DataManagerWindow : EditorWindow
             else
             {
                 _selectedEnemy = null;
+                _inspectorContainer.Clear();
+                ClearPreview();
+            }
+            return;
+        }
+
+        if (_currentDataType == DataType.LootDrops)
+        {
+            LoadLootDropPrefabs();
+            if (string.IsNullOrEmpty(query))
+            {
+                _filteredLootDrops = new List<GameObject>(_lootDropPrefabs);
+            }
+            else
+            {
+                _filteredLootDrops = _lootDropPrefabs.Where(p => p != null && p.name.ToLower().Contains(query.ToLower())).ToList();
+            }
+
+            _itemListView.itemsSource = _filteredLootDrops;
+            _itemListView.Rebuild();
+
+            if (_filteredLootDrops.Count > 0)
+            {
+                _itemListView.ClearSelection();
+                _itemListView.SetSelection(0);
+                OnItemSelected(new object[] { _filteredLootDrops[0] });
+            }
+            else
+            {
+                _selectedLootDrop = null;
                 _inspectorContainer.Clear();
                 ClearPreview();
             }
@@ -765,6 +879,15 @@ public class DataManagerWindow : EditorWindow
                 _selectedEnemy = enemy;
                 _selectedItem = null;
                 BuildEnemyInspector(enemy);
+                UpdatePreview();
+                break;
+            }
+            else if (_currentDataType == DataType.LootDrops && obj is GameObject lootPrefab)
+            {
+                _selectedEnemy = null;
+                _selectedItem = null;
+                _selectedLootDrop = lootPrefab;
+                BuildLootDropInspector(lootPrefab);
                 UpdatePreview();
                 break;
             }
@@ -2056,6 +2179,34 @@ public class DataManagerWindow : EditorWindow
     private void UpdatePreview()
     {
         var previewContainer = rootVisualElement.Q<VisualElement>(className: "preview-container");
+
+        if (_currentDataType == DataType.LootDrops)
+        {
+            if (_selectedLootDrop == null)
+            {
+                ClearPreview();
+                return;
+            }
+
+            if (previewContainer != null) previewContainer.style.display = DisplayStyle.Flex;
+            if (_spriteAssignmentsSection != null) _spriteAssignmentsSection.style.display = DisplayStyle.None;
+
+            var loot = _selectedLootDrop.GetComponent<LootItem>();
+            Transform visual = loot != null && loot.visualModel != null ? loot.visualModel : (_selectedLootDrop.transform.childCount > 0 ? _selectedLootDrop.transform.GetChild(0) : null);
+            string scaleStr = visual != null ? $"{visual.localScale.x:0.#}x" : "1x";
+
+            _previewTitle.text = _selectedLootDrop.name.ToUpper();
+            _previewDesc.text = loot != null 
+                ? $"Type: {loot.type}\nAmount: {loot.amount}\nVisual Scale: {scaleStr}\nSpeed: {loot.worldMoveSpeed} m/s" 
+                : "No LootItem component";
+
+            _previewValue.text = loot != null ? (loot.type == LootItem.LootType.Ammo ? $"+{loot.amount} AMMO" : (loot.type == LootItem.LootType.Weapon ? loot.specificWeaponID : $"+{loot.amount}")) : "";
+
+            _previewIcon.style.backgroundImage = null;
+            _previewBackground.style.backgroundImage = null;
+            _previewBackground.style.backgroundColor = new StyleColor(new Color(0.10f, 0.18f, 0.28f));
+            return;
+        }
         
         if (_currentDataType == DataType.Audio)
         {
@@ -2235,7 +2386,7 @@ public class DataManagerWindow : EditorWindow
 
     private void CreateNewItem()
     {
-        if (_currentDataType == DataType.DamageNumbers || _currentDataType == DataType.BuffModal) return;
+        if (_currentDataType == DataType.DamageNumbers || _currentDataType == DataType.BuffModal || _currentDataType == DataType.LootDrops) return;
 
         if (_currentDataType == DataType.Enemy)
         {
@@ -2376,4 +2527,191 @@ public class DataManagerWindow : EditorWindow
             }
         }
     }
+
+    private void BuildLootDropInspector(GameObject prefab)
+    {
+        _inspectorContainer.Clear();
+        if (prefab == null) return;
+        var loot = prefab.GetComponent<LootItem>();
+        if (loot == null) return;
+
+        var scroll = new ScrollView { style = { flexGrow = 1 } };
+        _inspectorContainer.Add(scroll);
+
+        VisualElement CreateHeader(string title)
+        {
+            var h = new Label(title);
+            h.AddToClassList("section-header");
+            return h;
+        }
+
+        // --- TITLE ---
+        scroll.Add(CreateHeader($"Loot Drop Prefab: {prefab.name}"));
+
+        // --- 3D VISUAL SIZING & OFFSET ---
+        scroll.Add(CreateHeader("3D Visual Sizing & Transform"));
+
+        Transform visual = loot.visualModel != null ? loot.visualModel : (prefab.transform.childCount > 0 ? prefab.transform.GetChild(0) : null);
+
+        if (visual != null)
+        {
+            var scaleField = new Vector3Field("Visual Model Scale") { value = visual.localScale };
+            scaleField.RegisterValueChangedCallback(evt =>
+            {
+                Undo.RecordObject(visual, "Change Visual Scale");
+                visual.localScale = evt.newValue;
+                EditorUtility.SetDirty(visual);
+                EditorUtility.SetDirty(prefab);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(visual);
+                UpdatePreview();
+            });
+            scroll.Add(scaleField);
+
+            var posField = new Vector3Field("Visual Model Position") { value = visual.localPosition };
+            posField.RegisterValueChangedCallback(evt =>
+            {
+                Undo.RecordObject(visual, "Change Visual Position");
+                visual.localPosition = evt.newValue;
+                EditorUtility.SetDirty(visual);
+                EditorUtility.SetDirty(prefab);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(visual);
+            });
+            scroll.Add(posField);
+        }
+        else
+        {
+            var warnLabel = new Label("No visual child model found.") { style = { color = new StyleColor(Color.yellow), marginBottom = 5 } };
+            scroll.Add(warnLabel);
+        }
+
+        // --- VISUAL ANIMATION ---
+        scroll.Add(CreateHeader("Visual Animation (Spin & Hover Bobbing)"));
+
+        var rotSpeed = new Slider("Rotate Speed (°/s)", 0f, 180f) { value = loot.rotateSpeed, showInputField = true };
+        rotSpeed.RegisterValueChangedCallback(evt =>
+        {
+            Undo.RecordObject(loot, "Change Rotate Speed");
+            loot.rotateSpeed = evt.newValue;
+            EditorUtility.SetDirty(loot);
+            EditorUtility.SetDirty(prefab);
+        });
+        scroll.Add(rotSpeed);
+
+        var bobSpeed = new Slider("Bobbing Speed", 0f, 10f) { value = loot.bobbingSpeed, showInputField = true };
+        bobSpeed.RegisterValueChangedCallback(evt =>
+        {
+            Undo.RecordObject(loot, "Change Bobbing Speed");
+            loot.bobbingSpeed = evt.newValue;
+            EditorUtility.SetDirty(loot);
+            EditorUtility.SetDirty(prefab);
+        });
+        scroll.Add(bobSpeed);
+
+        var bobHeight = new Slider("Bobbing Height", 0f, 0.5f) { value = loot.bobbingHeight, showInputField = true };
+        bobHeight.RegisterValueChangedCallback(evt =>
+        {
+            Undo.RecordObject(loot, "Change Bobbing Height");
+            loot.bobbingHeight = evt.newValue;
+            EditorUtility.SetDirty(loot);
+            EditorUtility.SetDirty(prefab);
+        });
+        scroll.Add(bobHeight);
+
+        // --- PICKUP TRIGGER COLLIDER ---
+        scroll.Add(CreateHeader("Collection Trigger Collider (Pickup Zone)"));
+
+        var boxCol = prefab.GetComponent<BoxCollider>();
+        if (boxCol != null)
+        {
+            var colSize = new Vector3Field("Trigger Box Size") { value = boxCol.size };
+            colSize.RegisterValueChangedCallback(evt =>
+            {
+                Undo.RecordObject(boxCol, "Change BoxCollider Size");
+                boxCol.size = evt.newValue;
+                EditorUtility.SetDirty(boxCol);
+                EditorUtility.SetDirty(prefab);
+            });
+            scroll.Add(colSize);
+
+            var colCenter = new Vector3Field("Trigger Box Center") { value = boxCol.center };
+            colCenter.RegisterValueChangedCallback(evt =>
+            {
+                Undo.RecordObject(boxCol, "Change BoxCollider Center");
+                boxCol.center = evt.newValue;
+                EditorUtility.SetDirty(boxCol);
+                EditorUtility.SetDirty(prefab);
+            });
+            scroll.Add(colCenter);
+        }
+
+        // --- GAMEPLAY & DROP SETTINGS ---
+        scroll.Add(CreateHeader("Gameplay & Drop Settings"));
+
+        var typeField = new EnumField("Loot Type", loot.type);
+        typeField.RegisterValueChangedCallback(evt =>
+        {
+            Undo.RecordObject(loot, "Change Loot Type");
+            loot.type = (LootItem.LootType)evt.newValue;
+            EditorUtility.SetDirty(loot);
+            EditorUtility.SetDirty(prefab);
+            _itemListView.RefreshItems();
+            UpdatePreview();
+        });
+        scroll.Add(typeField);
+
+        var amountField = new FloatField(loot.type == LootItem.LootType.Ammo ? "Ammo Count" : "Restoration Amount") { value = loot.amount };
+        amountField.RegisterValueChangedCallback(evt =>
+        {
+            Undo.RecordObject(loot, "Change Amount");
+            loot.amount = evt.newValue;
+            EditorUtility.SetDirty(loot);
+            EditorUtility.SetDirty(prefab);
+            UpdatePreview();
+        });
+        scroll.Add(amountField);
+
+        if (loot.type == LootItem.LootType.Ammo)
+        {
+            var catField = new EnumField("Ammo Category", loot.ammoCategory);
+            catField.RegisterValueChangedCallback(evt =>
+            {
+                Undo.RecordObject(loot, "Change Ammo Category");
+                loot.ammoCategory = (WeaponCategory)evt.newValue;
+                EditorUtility.SetDirty(loot);
+                EditorUtility.SetDirty(prefab);
+            });
+            scroll.Add(catField);
+        }
+        else if (loot.type == LootItem.LootType.Weapon)
+        {
+            var wpnIdField = new TextField("Specific Weapon ID") { value = loot.specificWeaponID ?? "" };
+            wpnIdField.RegisterValueChangedCallback(evt =>
+            {
+                Undo.RecordObject(loot, "Change Weapon ID");
+                loot.specificWeaponID = evt.newValue;
+                EditorUtility.SetDirty(loot);
+                EditorUtility.SetDirty(prefab);
+            });
+            scroll.Add(wpnIdField);
+        }
+
+        var speedField = new FloatField("Highway Move Speed (m/s)") { value = loot.worldMoveSpeed };
+        speedField.RegisterValueChangedCallback(evt =>
+        {
+            Undo.RecordObject(loot, "Change World Move Speed");
+            loot.worldMoveSpeed = evt.newValue;
+            EditorUtility.SetDirty(loot);
+            EditorUtility.SetDirty(prefab);
+        });
+        scroll.Add(speedField);
+
+        // --- QUICK ACTION ---
+        var pingBtn = new Button(() => EditorGUIUtility.PingObject(prefab)) 
+        { 
+            text = "Select & Highlight Prefab in Project", 
+            style = { marginTop = 20, height = 30, unityFontStyleAndWeight = FontStyle.Bold } 
+        };
+        scroll.Add(pingBtn);
+    }
+
 }
