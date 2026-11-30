@@ -15,6 +15,7 @@ namespace EndlessRunner.Audio
     public enum WeaponSoundType
     {
         Fire,
+        AutoFire,
         Reload,
         MagOut,
         MagIn,
@@ -45,6 +46,14 @@ namespace EndlessRunner.Audio
         BulletHitSurface,
         PlayerHurt,
         PlayerDeath
+    }
+
+    public enum LootSoundType
+    {
+        AmmoPickup,
+        WeaponPickup,
+        HealthPickup,
+        ArmorPickup
     }
 }
 

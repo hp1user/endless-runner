@@ -921,7 +921,49 @@ public class DataManagerWindow : EditorWindow
                     _itemListView.RefreshItems();
                     UpdatePreview();
                 });
-                
+
+                if (item is WeaponData wpn)
+                {
+                    var audioSection = new VisualElement { style = { backgroundColor = new StyleColor(new Color(0.14f, 0.18f, 0.24f)), paddingLeft = 10, paddingRight = 10, paddingTop = 8, paddingBottom = 8, marginTop = 6, marginBottom = 8, borderTopLeftRadius = 5, borderTopRightRadius = 5, borderBottomLeftRadius = 5, borderBottomRightRadius = 5 } };
+                    var audioHeader = new Label("Audio SFX Test & Controls") { style = { unityFontStyleAndWeight = FontStyle.Bold, marginBottom = 6, color = new StyleColor(new Color(0.4f, 0.8f, 1.0f)) } };
+                    audioSection.Add(audioHeader);
+
+                    var btnRow = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap } };
+
+                    Button MakeAudioBtn(string label, System.Func<AudioClip> getClip)
+                    {
+                        var btn = new Button { text = label, style = { height = 24, paddingLeft = 8, paddingRight = 8, marginRight = 4, marginBottom = 4, backgroundColor = new StyleColor(new Color(0.18f, 0.45f, 0.25f)) } };
+                        btn.clicked += () =>
+                        {
+                            AudioClip c = getClip();
+                            if (c == null && _audioDatabase != null)
+                            {
+                                var prof = _audioDatabase.GetWeaponProfile(wpn.weaponID);
+                                if (label.Contains("Auto")) c = prof?.autoFireClip ?? prof?.GetRandomFireClip(true);
+                                else if (label.Contains("Fire")) c = prof?.GetRandomFireClip(false);
+                                else if (label.Contains("Reload")) c = prof?.reloadClip;
+                                else if (label.Contains("Empty")) c = prof?.emptyClickClip;
+                                else if (label.Contains("Equip")) c = prof?.equipClip;
+                            }
+                            if (c != null) PlayClipPreview(c);
+                        };
+                        return btn;
+                    }
+
+                    btnRow.Add(MakeAudioBtn("▶ Fire", () => wpn.audioFire));
+                    btnRow.Add(MakeAudioBtn("▶ Auto Fire", () => wpn.audioAutoFire));
+                    btnRow.Add(MakeAudioBtn("▶ Reload", () => wpn.audioMagIn != null ? wpn.audioMagIn : wpn.audioMagOut));
+                    btnRow.Add(MakeAudioBtn("▶ Empty Click", () => wpn.audioEmptyClick));
+                    btnRow.Add(MakeAudioBtn("▶ Equip", () => wpn.audioEquip));
+
+                    var stopBtn = new Button { text = "■ Stop", style = { height = 24, width = 55, marginRight = 4, marginBottom = 4, backgroundColor = new StyleColor(new Color(0.5f, 0.2f, 0.2f)) } };
+                    stopBtn.clicked += () => StopAllClipsPreview();
+                    btnRow.Add(stopBtn);
+
+                    audioSection.Add(btnRow);
+                    _inspectorContainer.Add(audioSection);
+                }
+
                 _inspectorContainer.Add(inspectorElement);
                 UpdatePreview();
                 break;
@@ -1595,6 +1637,13 @@ public class DataManagerWindow : EditorWindow
         scroll.Add(CreateAudioClipRow("Weapon Wheel Close", audioDb.weaponWheelCloseSound, c => audioDb.weaponWheelCloseSound = c));
         scroll.Add(CreateAudioClipRow("Weapon Wheel Select", audioDb.weaponWheelSelectSound, c => audioDb.weaponWheelSelectSound = c));
 
+        // --- LOOT & PICKUP SOUNDS ---
+        scroll.Add(CreateHeader("Loot & Drop Pickup Sound Effects"));
+        scroll.Add(CreateAudioClipRow("Ammo Box Pickup", audioDb.ammoPickupSound, c => audioDb.ammoPickupSound = c));
+        scroll.Add(CreateAudioClipRow("Weapon Drop Pickup", audioDb.weaponPickupSound, c => audioDb.weaponPickupSound = c));
+        scroll.Add(CreateAudioClipRow("Health Pack Pickup", audioDb.healthPickupSound, c => audioDb.healthPickupSound = c));
+        scroll.Add(CreateAudioClipRow("Armor Pack Pickup", audioDb.armorPickupSound, c => audioDb.armorPickupSound = c));
+
         // --- WEAPONS SOUNDS ---
         scroll.Add(CreateHeader("Weapon Sound Profiles"));
         if (audioDb.weaponProfiles != null)
@@ -1609,13 +1658,15 @@ public class DataManagerWindow : EditorWindow
                 wpnBox.Add(wpnHeader);
 
                 AudioClip fireClip = (profile.fireClips != null && profile.fireClips.Length > 0) ? profile.fireClips[0] : null;
-                wpnBox.Add(CreateAudioClipRow("Fire Sound", fireClip, c => {
+                wpnBox.Add(CreateAudioClipRow("Single Fire Sound", fireClip, c => {
                     profile.fireClips = (c != null) ? new AudioClip[] { c } : new AudioClip[0];
                 }));
+                wpnBox.Add(CreateAudioClipRow("Auto Fire Sound", profile.autoFireClip, c => profile.autoFireClip = c));
                 wpnBox.Add(CreateAudioClipRow("Reload Sound", profile.reloadClip, c => profile.reloadClip = c));
                 wpnBox.Add(CreateAudioClipRow("Mag Out Sound", profile.magOutClip, c => profile.magOutClip = c));
                 wpnBox.Add(CreateAudioClipRow("Mag In Sound", profile.magInClip, c => profile.magInClip = c));
                 wpnBox.Add(CreateAudioClipRow("Empty Click Sound", profile.emptyClickClip, c => profile.emptyClickClip = c));
+                wpnBox.Add(CreateAudioClipRow("Equip Sound", profile.equipClip, c => profile.equipClip = c));
 
                 var wpnVolSlider = new Slider("Weapon Volume", 0f, 1f) { value = profile.volume, showInputField = true };
                 wpnVolSlider.RegisterValueChangedCallback(evt => {
@@ -2704,6 +2755,45 @@ public class DataManagerWindow : EditorWindow
             EditorUtility.SetDirty(prefab);
         });
         scroll.Add(speedField);
+
+        // --- AUDIO SFX ---
+        scroll.Add(CreateHeader("Audio SFX"));
+        var audioRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, marginBottom = 4 } };
+        var sfxField = new ObjectField("Custom Pickup Sound")
+        {
+            objectType = typeof(AudioClip),
+            value = loot.customPickupSound
+        };
+        sfxField.style.flexGrow = 1;
+        sfxField.RegisterValueChangedCallback(evt =>
+        {
+            Undo.RecordObject(loot, "Change Custom Pickup Sound");
+            loot.customPickupSound = evt.newValue as AudioClip;
+            EditorUtility.SetDirty(loot);
+            EditorUtility.SetDirty(prefab);
+        });
+        audioRow.Add(sfxField);
+
+        var playSfxBtn = new Button { text = "▶ Test SFX", style = { width = 75, height = 22, marginLeft = 4, backgroundColor = new StyleColor(new Color(0.18f, 0.45f, 0.25f)) } };
+        playSfxBtn.clicked += () =>
+        {
+            AudioClip clip = sfxField.value as AudioClip;
+            if (clip == null && _audioDatabase != null)
+            {
+                EndlessRunner.Audio.LootSoundType st = loot.type switch
+                {
+                    LootItem.LootType.Health => EndlessRunner.Audio.LootSoundType.HealthPickup,
+                    LootItem.LootType.Armor => EndlessRunner.Audio.LootSoundType.ArmorPickup,
+                    LootItem.LootType.Ammo => EndlessRunner.Audio.LootSoundType.AmmoPickup,
+                    LootItem.LootType.Weapon => EndlessRunner.Audio.LootSoundType.WeaponPickup,
+                    _ => EndlessRunner.Audio.LootSoundType.AmmoPickup
+                };
+                clip = _audioDatabase.GetLootSound(st);
+            }
+            if (clip != null) PlayClipPreview(clip);
+        };
+        audioRow.Add(playSfxBtn);
+        scroll.Add(audioRow);
 
         // --- QUICK ACTION ---
         var pingBtn = new Button(() => EditorGUIUtility.PingObject(prefab)) 

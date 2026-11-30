@@ -124,6 +124,7 @@ namespace Player.Control
         private float fireCooldownTimer = 0f;
         private float fireAnimTimer = 0f;
         private float triggerHoldTimer = 0f;
+        private float lastEmptyClickTime = -1f;
         [Header("Firing Timing Settings")]
         [Tooltip("Delay in seconds of holding before continuous auto-fire starts. Below this threshold, only 1 single bullet is fired per tap/touch.")]
         public float autoFireHoldDelay = 0.22f;
@@ -678,13 +679,22 @@ namespace Player.Control
                     animator.SetBool(reloadParamHash, true);
                     Invoke(nameof(ResetReloadParameter), 0.15f);
                 }
-                else if (currentWeaponData.category != WeaponCategory.Pistol)
+                else
                 {
-                    AutoSwitchWeapon();
-                }
-                else if (shootingInput && debugMode)
-                {
-                    Debug.Log("<color=red>OUT OF AMMO!</color> Need to pick up a supply crate!");
+                    if (shootingInput && Time.time - lastEmptyClickTime > 0.32f)
+                    {
+                        lastEmptyClickTime = Time.time;
+                        EndlessRunner.Audio.AudioManager.Instance?.PlayWeaponSound(currentWeaponData.weaponID, EndlessRunner.Audio.WeaponSoundType.EmptyClick, currentWeaponData.audioEmptyClick);
+                    }
+
+                    if (currentWeaponData.category != WeaponCategory.Pistol)
+                    {
+                        AutoSwitchWeapon();
+                    }
+                    else if (shootingInput && debugMode)
+                    {
+                        Debug.Log("<color=red>OUT OF AMMO!</color> Need to pick up a supply crate!");
+                    }
                 }
 
                 targetLayerWeight = 1f;
@@ -894,12 +904,23 @@ namespace Player.Control
 
             if (EndlessRunner.Audio.AudioManager.Instance != null)
             {
-                EndlessRunner.Audio.AudioManager.Instance.PlayWeaponSound(currentWeaponData.weaponID, EndlessRunner.Audio.WeaponSoundType.Fire, currentWeaponData.audioFire);
+                bool isAutoFiring = (currentWeaponData.fireMode == WeaponFireMode.Auto && shotsFiredThisTriggerPull > 0);
+                var soundType = isAutoFiring ? EndlessRunner.Audio.WeaponSoundType.AutoFire : EndlessRunner.Audio.WeaponSoundType.Fire;
+                AudioClip fallback = (soundType == EndlessRunner.Audio.WeaponSoundType.AutoFire && currentWeaponData.audioAutoFire != null) 
+                    ? currentWeaponData.audioAutoFire 
+                    : currentWeaponData.audioFire;
+
+                EndlessRunner.Audio.AudioManager.Instance.PlayWeaponSound(currentWeaponData.weaponID, soundType, fallback);
             }
-            else if (audioSource != null && currentWeaponData.audioFire != null)
+            else if (audioSource != null)
             {
-                audioSource.pitch = Random.Range(0.95f, 1.05f);
-                audioSource.PlayOneShot(currentWeaponData.audioFire, weaponVolume);
+                bool isAutoFiring = (currentWeaponData.fireMode == WeaponFireMode.Auto && shotsFiredThisTriggerPull > 0);
+                AudioClip clip = (isAutoFiring && currentWeaponData.audioAutoFire != null) ? currentWeaponData.audioAutoFire : currentWeaponData.audioFire;
+                if (clip != null)
+                {
+                    audioSource.pitch = Random.Range(0.95f, 1.05f);
+                    audioSource.PlayOneShot(clip, weaponVolume);
+                }
             }
 
             Vector3 worldMuzzlePos;
@@ -1341,6 +1362,7 @@ namespace Player.Control
             shotsFiredThisTriggerPull = 0;
             triggerHoldTimer = 0f;
             SpawnWeaponModel();
+            EndlessRunner.Audio.AudioManager.Instance?.PlayWeaponSound(selectedWeapon.weaponID, EndlessRunner.Audio.WeaponSoundType.Equip, selectedWeapon.audioEquip);
             Debug.Log($"<color=cyan>[Weapon]</color> Equipped: {selectedWeapon.weaponName}");
         }
 

@@ -46,9 +46,14 @@ public class WeaponData : ScriptableObject
     public bool isPiercing = false;
 
     [Header("Audio SFX")]
+    [Tooltip("Standard / single-shot fire sound")]
     public AudioClip audioFire;
+    [Tooltip("Optional auto / continuous burst fire sound")]
+    public AudioClip audioAutoFire;
     public AudioClip audioMagOut;
     public AudioClip audioMagIn;
+    public AudioClip audioEmptyClick;
+    public AudioClip audioEquip;
 
     [Header("VFX Settings")]
     [Tooltip("Drag your muzzle flash prefab here.")]

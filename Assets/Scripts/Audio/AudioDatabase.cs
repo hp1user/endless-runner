@@ -9,6 +9,8 @@ namespace EndlessRunner.Audio
         public string weaponID = "M4";
         public string displayName = "Assault Rifle";
         public AudioClip[] fireClips;
+        [Tooltip("Optional auto/continuous burst fire clip for full-auto firing")]
+        public AudioClip autoFireClip;
         public AudioClip reloadClip;
         public AudioClip magOutClip;
         public AudioClip magInClip;
@@ -16,9 +18,10 @@ namespace EndlessRunner.Audio
         public AudioClip equipClip;
         [Range(0f, 1f)] public float volume = 1f;
 
-        public AudioClip GetRandomFireClip()
+        public AudioClip GetRandomFireClip(bool isAuto = false)
         {
-            if (fireClips == null || fireClips.Length == 0) return null;
+            if (isAuto && autoFireClip != null) return autoFireClip;
+            if (fireClips == null || fireClips.Length == 0) return autoFireClip;
             return fireClips[Random.Range(0, fireClips.Length)];
         }
     }
@@ -68,6 +71,16 @@ namespace EndlessRunner.Audio
         public AudioClip weaponWheelOpenSound;
         public AudioClip weaponWheelCloseSound;
         public AudioClip weaponWheelSelectSound;
+
+        [Header("Loot & Pickup Sound Effects")]
+        [Tooltip("Played when player collects an Ammo box.")]
+        public AudioClip ammoPickupSound;
+        [Tooltip("Played when player collects/unlocks a Weapon drop.")]
+        public AudioClip weaponPickupSound;
+        [Tooltip("Played when player collects a Health pack.")]
+        public AudioClip healthPickupSound;
+        [Tooltip("Played when player collects an Armor pack.")]
+        public AudioClip armorPickupSound;
 
         [Header("Weapons Sound Profiles")]
         public List<WeaponAudioProfile> weaponProfiles = new List<WeaponAudioProfile>();
@@ -153,6 +166,18 @@ namespace EndlessRunner.Audio
                 ImpactSoundType.BulletHitSurface => (bulletHitSurfaceClips != null && bulletHitSurfaceClips.Length > 0) ? bulletHitSurfaceClips[Random.Range(0, bulletHitSurfaceClips.Length)] : null,
                 ImpactSoundType.PlayerHurt => (playerHurtClips != null && playerHurtClips.Length > 0) ? playerHurtClips[Random.Range(0, playerHurtClips.Length)] : null,
                 ImpactSoundType.PlayerDeath => playerDeathClip,
+                _ => null
+            };
+        }
+
+        public AudioClip GetLootSound(LootSoundType type)
+        {
+            return type switch
+            {
+                LootSoundType.AmmoPickup => ammoPickupSound,
+                LootSoundType.WeaponPickup => weaponPickupSound,
+                LootSoundType.HealthPickup => healthPickupSound,
+                LootSoundType.ArmorPickup => armorPickupSound,
                 _ => null
             };
         }

@@ -15,6 +15,10 @@ public class LootItem : MonoBehaviour
     [Header("Movement")]
     public float worldMoveSpeed = 15f;
 
+    [Header("Audio SFX")]
+    [Tooltip("Optional custom pickup sound clip. If unassigned, uses default sound from AudioDatabase.")]
+    public AudioClip customPickupSound;
+
     [Header("Visual Animation")]
     public Transform visualModel;
     public float rotateSpeed = 60f;
@@ -133,6 +137,24 @@ public class LootItem : MonoBehaviour
             case LootType.Weapon:
                 player.UnlockWeapon(specificWeaponID);
                 break;
+        }
+
+        // Play pickup sound
+        if (customPickupSound != null && EndlessRunner.Audio.AudioManager.Instance != null)
+        {
+            EndlessRunner.Audio.AudioManager.Instance.PlaySFXRandomPitch(customPickupSound, 1.0f, 0.96f, 1.04f);
+        }
+        else if (EndlessRunner.Audio.AudioManager.Instance != null)
+        {
+            EndlessRunner.Audio.LootSoundType sfxType = type switch
+            {
+                LootType.Health => EndlessRunner.Audio.LootSoundType.HealthPickup,
+                LootType.Armor => EndlessRunner.Audio.LootSoundType.ArmorPickup,
+                LootType.Ammo => EndlessRunner.Audio.LootSoundType.AmmoPickup,
+                LootType.Weapon => EndlessRunner.Audio.LootSoundType.WeaponPickup,
+                _ => EndlessRunner.Audio.LootSoundType.AmmoPickup
+            };
+            EndlessRunner.Audio.AudioManager.Instance.PlayLootSound(sfxType, transform.position);
         }
 
         Debug.Log($"<color=cyan>[LootItem]</color> Collected {type}! (amount: {amount}, category: {ammoCategory}, weaponID: {specificWeaponID})");

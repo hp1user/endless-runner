@@ -255,6 +255,37 @@ This document serves as the master technical blueprint and living knowledge base
       - Standardized visual model scale to **(25, 25, 25)** across all 8 toon ammo drop prefabs (Ammo_AR, Ammo_Grenade, Ammo_Minigun, Ammo_Pistol, Ammo_Rocket, Ammo_Shotgun, Ammo_SMG, Ammo_Sniper) for high arcade visual presence.
       - Standardized trigger BoxCollider to Size: (0.5, 0.5, 0.5) and Center: (0, 1.8, 0) with IsTrigger: true.
       - **Project Window Cleanup**: Identified and resolved duplicate .prefab items shown with white document icons in Unity's Project view. Relocated all .backup files from Assets/ into _ProjectBackups/ outside the asset pipeline, ensuring Unity only imports and displays native prefab assets. Updated .gitignore accordingly.
+   25. **Loot & Drop Pickup Sound Effects Suite (2026-11-30)**:
+      - Implemented 4 custom, high-clarity 16-bit 44.1kHz sound effects for pickups (Assets/Audio/SFX/Pickups/):
+        - Pickup_Ammo.wav: Crisp metallic dual-clink & ammo shell rattling sound for Ammo Box collection.
+        - Pickup_Weapon.wav: Heavy mechanical weapon cock and energetic sci-fi unlock power chime for Weapon drops.
+        - Pickup_Health.wav: Warm, uplifting major-arpeggio harmonic shimmer for Health pack healing.
+        - Pickup_Armor.wav: High-tech electromagnetic forcefield pulse with metallic resonance for Armor pack recharge.
+      - **System Architecture**: Added LootSoundType enum in AudioEnums.cs, sound fields and GetLootSound resolver in AudioDatabase.cs, PlayLootSound(LootSoundType, Vector3) in AudioManager.cs with subtle pitch randomization (.96 - 1.04$) to avoid repetition fatigue, and auto-playback in LootItem.cs.
+      - **Tooling Support**: Integrated audio clip controls with ▶ Test SFX playback buttons into both the **Audio & Sound System** and **Loot & Drops** tabs of DataManagerWindow.cs (Tools > Endless Runner > Data Manager), plus custom sound override in LootItemEditor.cs.
+   26. **Category-Specific Weapon Fire & Complete UI Audio Suite (2026-11-30)**:
+      - **Weapon Audio Suite (Assets/Audio/SFX/Weapons/)**:
+        - Synthesized and assigned dedicated, category-authentic gunshot audio for all weapons: Fire_Pistol.wav (punchy 9mm/.50 crack), Fire_Shotgun.wav (heavy 12-gauge scatter blast + pump), Fire_SMG.wav (rapid-fire cycle chatter), Fire_Sniper.wav (thunderous high-caliber crack + whip + reverb), Fire_Minigun.wav (rotary cyclic Gatling thump), Fire_Rocket.wav (ignition pop + roaring rocket propellant roar), and Fire_Grenade.wav (hollow 40mm launch tube thump).
+        - Added universal handling sounds: Weapon_EmptyClick.wav (dry mechanical hammer strike) and Weapon_Equip.wav (crisp slide rack and draw sound).
+        - Updated WeaponData.cs, all 8 weapon assets in Assets/Resources/Weapons/, and AudioDatabase.asset weapon profiles.
+        - Integrated WeaponSoundType.Equip on weapon switch and rate-limited WeaponSoundType.EmptyClick on empty trigger pull in PlayerController.cs.
+      - **Full UI Audio Suite (Assets/Audio/SFX/UI/)**:
+        - Created and mapped 8 tactile sci-fi sound effects: UI_ButtonClick.wav, UI_CardPopup.wav, UI_CardClick.wav, UI_CardSwipeConfirm.wav, UI_LevelUpBanner.wav, UI_WeaponWheelOpen.wav, UI_WeaponWheelClose.wav, and UI_WeaponWheelSelect.wav.
+        - Fully connected with pre-existing PlayUISound calls in UpgradeManager, PauseMenuUI, WeaponWheelToolkitManager, ActiveBuffsModalUI, and UpgradeCardUI.
+      - **Data Manager Tool Integration**:
+        - Added interactive **Audio SFX Test & Controls** toolbar at the top of the **Weapon** tab with instant preview buttons (▶ Fire, ▶ Reload, ▶ Empty Click, ▶ Equip, ■ Stop).
+        - Populated all UI Sound slots and added weapon profile Equip Sound controls in the **Audio & Sound System** tab.
+   27. **User-Provided Weapon & UI Sound Effects with Auto/Single Fire Modes (2026-11-30)**:
+      - Imported and mapped all 16 user sound effects from Assets/Audio/SoundEffects/:
+        - **Pistol**: mrfriends-pistol-shot-233473.mp3 (Single) and pistol-reload-89523.mp3 (Reload).
+        - **Shotgun**: reesound_community-080902_shotgun-39753.mp3 (Single) and reesound_community-shotgun-reload-sfx-36524.mp3 (Reload).
+        - **SMG**: moniker_subriquet-gunshot_smg_shot_1-203471.mp3 (Single) and reesound_community-smgshoot2-35768.mp3 (Auto loop).
+        - **Sniper**: reesound_community-sniper-rifle-5989.mp3 (Single) and reesound_community-080991_sniper-rifle-reload-39840.mp3 (Reload).
+        - **Minigun / LMG**: reesound_community-072807_heavy-machine-gun-50-caliber-39765.mp3 (Single) and dragon-studio-machine-gun-sfx-631486.mp3 (Auto loop).
+        - **M4 Assault Rifle**: sovetsky_rastov72-ak74-sound-effect-351437.mp3 (Single), reesound_community-m4-assault-rifle-long-burst-102682.mp3 (Auto burst), and reesound_community-m4-rifle-reload-103528.mp3 (Reload).
+        - **UI Sounds**: ui_card_popup.mp3 (Card Popup), dragon-studio-air-swipe-570439.mp3 (Swipe Confirm), and universfield-computer-mouse-click-02-383961.mp3 (Button Click & Card Click).
+      - **Dual Firing Mode Audio Architecture**: Added utoFireClip / udioAutoFire to WeaponAudioProfile and WeaponData. Updated AudioManager.PlayWeaponSound and PlayerController.ShootBullet() to dynamically route single vs auto audio.
+      - **Data Manager Tool Integration**: Added preview buttons for both [▶ Fire] (single) and [▶ Auto Fire] (burst) in the **Weapon** tab, plus distinct single/auto rows in the **Audio & Sound System** tab.
 - **Next Potential Steps / Open Tasks:**
   - Play-testing in Unity Editor to evaluate gameplay balance for weapon drops, ammo replenishment, and armor siphon sustainability.
   - Testing boss combat on road chunks using `BossCheckpointSystem.JumpToBossCheckpoint(5)`.

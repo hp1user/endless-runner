@@ -13,6 +13,7 @@ public class LootItemEditor : UnityEditor.Editor
     SerializedProperty rotateSpeedProp;
     SerializedProperty bobbingSpeedProp;
     SerializedProperty bobbingHeightProp;
+    SerializedProperty customPickupSoundProp;
 
     private void OnEnable()
     {
@@ -25,6 +26,7 @@ public class LootItemEditor : UnityEditor.Editor
         rotateSpeedProp = serializedObject.FindProperty("rotateSpeed");
         bobbingSpeedProp = serializedObject.FindProperty("bobbingSpeed");
         bobbingHeightProp = serializedObject.FindProperty("bobbingHeight");
+        customPickupSoundProp = serializedObject.FindProperty("customPickupSound");
     }
 
     public override void OnInspectorGUI()
@@ -79,6 +81,10 @@ public class LootItemEditor : UnityEditor.Editor
                 }
             }
         }
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Audio SFX", EditorStyles.boldLabel);
+        EditorGUILayout.PropertyField(customPickupSoundProp, new GUIContent("Custom Pickup Sound", "Overrides the default AudioDatabase pickup sound for this item"));
 
         serializedObject.ApplyModifiedProperties();
     }

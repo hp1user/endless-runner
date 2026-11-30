@@ -344,9 +344,10 @@ namespace EndlessRunner.Audio
             if (database == null) return;
             WeaponAudioProfile profile = database.GetWeaponProfile(weaponID);
 
-            if (type == WeaponSoundType.Fire)
+            if (type == WeaponSoundType.Fire || type == WeaponSoundType.AutoFire)
             {
-                AudioClip fireClip = profile != null ? profile.GetRandomFireClip() : null;
+                bool isAuto = (type == WeaponSoundType.AutoFire);
+                AudioClip fireClip = profile != null ? profile.GetRandomFireClip(isAuto) : null;
                 if (fireClip == null) fireClip = fallbackClip;
 
                 if (fireClip != null)
@@ -458,6 +459,24 @@ namespace EndlessRunner.Audio
             if (clip == null) return;
 
             PlaySFXAtPosition(clip, position, 0.9f, 2f, 35f);
+        }
+
+        // --- Loot & Pickup Sounds ---
+        public void PlayLootSound(LootSoundType type, Vector3 position = default)
+        {
+            if (database == null) return;
+
+            AudioClip clip = database.GetLootSound(type);
+            if (clip == null) return;
+
+            if (position != default)
+            {
+                PlaySFXAtPosition(clip, position, 1.0f, 2f, 35f);
+            }
+            else
+            {
+                PlaySFXRandomPitch(clip, 1.0f, 0.96f, 1.04f);
+            }
         }
 
         // =========================================================================

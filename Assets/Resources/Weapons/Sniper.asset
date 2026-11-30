@@ -33,9 +33,13 @@ MonoBehaviour:
   pelletCount: 1
   spreadAngle: 0
   isPiercing: 1
-  audioFire: {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
+  audioFire: {fileID: 8300000, guid: 85a25656163545c0b5d8dcbed458f99a, type: 3}
+  audioAutoFire: {fileID: 0}
+  audioReload: {fileID: 8300000, guid: a19e05a0a54f4bceb06b7a6bca71d45b, type: 3}
   audioMagOut: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
   audioMagIn: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
+  audioEmptyClick: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+  audioEquip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
   muzzleFlash: {fileID: 0}
   flashLifetime: 0.2
   impactLifetime: 1

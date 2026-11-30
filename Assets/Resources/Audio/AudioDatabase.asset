@@ -25,94 +25,106 @@ MonoBehaviour:
   musicFadeSpeed: 2.2
   pitchSmoothSpeed: 3.2
   battleGracePeriod: 2
-  buttonClickSound: {fileID: 0}
-  cardPopupSound: {fileID: 0}
-  cardClickSound: {fileID: 0}
-  cardSwipeConfirmSound: {fileID: 0}
-  levelUpBannerSound: {fileID: 0}
-  weaponWheelOpenSound: {fileID: 0}
-  weaponWheelCloseSound: {fileID: 0}
-  weaponWheelSelectSound: {fileID: 0}
+  buttonClickSound: {fileID: 8300000, guid: 024c3cf68e9e4104af186bddb67118ab, type: 3}
+  cardPopupSound: {fileID: 8300000, guid: 8ee52df4775b4149a966ad25edbe988b, type: 3}
+  cardClickSound: {fileID: 8300000, guid: 024c3cf68e9e4104af186bddb67118ab, type: 3}
+  cardSwipeConfirmSound: {fileID: 8300000, guid: c213f8375275442eaddc44126d5a1968, type: 3}
+  levelUpBannerSound: {fileID: 8300000, guid: 4e9f551eec7f43f7b1b761f43a18721c, type: 3}
+  weaponWheelOpenSound: {fileID: 8300000, guid: 9b490780b8bb41d2ba4eb000c9bca3e0, type: 3}
+  weaponWheelCloseSound: {fileID: 8300000, guid: f12919148add4ce486a6854052343b60, type: 3}
+  weaponWheelSelectSound: {fileID: 8300000, guid: 5376c3a124034f09b454039070bd2ca2, type: 3}
+  ammoPickupSound: {fileID: 8300000, guid: 8e14a6d51c004fb488fa08e3c2fac843, type: 3}
+  weaponPickupSound: {fileID: 8300000, guid: b1fafdddca724b45a3e6d9da66b7e00b, type: 3}
+  healthPickupSound: {fileID: 8300000, guid: 262996b2965f427eb2d0efb1a97325f8, type: 3}
+  armorPickupSound: {fileID: 8300000, guid: 3832d40fc5cc42c5aefee08b70cb9552, type: 3}
   weaponProfiles:
   - weaponID: M4
     displayName: Assault Rifle
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
-    reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
+    - {fileID: 8300000, guid: 08999215223a4890adf145a24b8dadd7, type: 3}
+    autoFireClip: {fileID: 8300000, guid: 399271c129ca4ac084aa6e433d59a8e6, type: 3}
+    reloadClip: {fileID: 8300000, guid: 50584f7f29a0472a9d7dd3b2cd54dc59, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   - weaponID: D Eagle
     displayName: Desert Eagle
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
-    reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
+    - {fileID: 8300000, guid: 723181067ef1403eab8049141f2ffc97, type: 3}
+    autoFireClip: {fileID: 0}
+    reloadClip: {fileID: 8300000, guid: ac14f5f69f664a7db0405cdcb6c988e2, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   - weaponID: shotgun1
     displayName: Shotgun
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
-    reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
+    - {fileID: 8300000, guid: df69fafcbf1440da87b617a390039ee8, type: 3}
+    autoFireClip: {fileID: 0}
+    reloadClip: {fileID: 8300000, guid: 34a41996630949be80fe17ce1142ad14, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   - weaponID: smg1
     displayName: SMG
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
+    - {fileID: 8300000, guid: 1de4040cadc44e038fd9ebd6cc4fab3b, type: 3}
+    autoFireClip: {fileID: 8300000, guid: 4a272669c3044bc3af22f635c74f6f5d, type: 3}
     reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   - weaponID: AWM
     displayName: Sniper Rifle
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
-    reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
+    - {fileID: 8300000, guid: 85a25656163545c0b5d8dcbed458f99a, type: 3}
+    autoFireClip: {fileID: 0}
+    reloadClip: {fileID: 8300000, guid: a19e05a0a54f4bceb06b7a6bca71d45b, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   - weaponID: machineGun
     displayName: Minigun
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
+    - {fileID: 8300000, guid: a4be20cc9a8a438c908a2e1b9a5248f7, type: 3}
+    autoFireClip: {fileID: 8300000, guid: 8a385e05d3c04daf8dffa809e66222e1, type: 3}
     reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   - weaponID: GrandeLauncher
     displayName: Rocket Launcher
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
+    - {fileID: 8300000, guid: 5f82d64b424b49ad978c982528c149a0, type: 3}
+    autoFireClip: {fileID: 0}
     reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   - weaponID: Grenade
     displayName: Grenade
     fireClips:
-    - {fileID: 8300000, guid: 92d415155aeee8a45a08ab6560511bb2, type: 3}
+    - {fileID: 8300000, guid: 0d42322ada9542c8aa67fc4f11072521, type: 3}
+    autoFireClip: {fileID: 0}
     reloadClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
     magOutClip: {fileID: 8300000, guid: 1139d385736f7b04abf1c0774e651036, type: 3}
     magInClip: {fileID: 8300000, guid: 18cfb87f2e91a804ca4c8816b7c54746, type: 3}
-    emptyClickClip: {fileID: 0}
-    equipClip: {fileID: 0}
+    emptyClickClip: {fileID: 8300000, guid: 0039b9dcd20543dc9eec342e8bc19409, type: 3}
+    equipClip: {fileID: 8300000, guid: 91d523e6cd134637a1bffb53eee28fdc, type: 3}
     volume: 1
   bugSkitterClips: []
   bugAttackClips: []
