@@ -125,6 +125,7 @@ namespace Player.Control
         private float fireAnimTimer = 0f;
         private float triggerHoldTimer = 0f;
         private float lastEmptyClickTime = -1f;
+        private float lastReloadSoundTime = -1f;
         [Header("Firing Timing Settings")]
         [Tooltip("Delay in seconds of holding before continuous auto-fire starts. Below this threshold, only 1 single bullet is fired per tap/touch.")]
         public float autoFireHoldDelay = 0.22f;
@@ -676,8 +677,7 @@ namespace Player.Control
 
                 if (currentReserve > 0)
                 {
-                    animator.SetBool(reloadParamHash, true);
-                    Invoke(nameof(ResetReloadParameter), 0.15f);
+                    TriggerReload();
                 }
                 else
                 {
@@ -707,8 +707,7 @@ namespace Player.Control
                 shotsFiredThisTriggerPull = 0;
                 triggerHoldTimer = 0f;
                 animator.SetBool(fireParamHash, false);
-                animator.SetBool(reloadParamHash, true);
-                Invoke(nameof(ResetReloadParameter), 0.15f);
+                TriggerReload();
                 targetLayerWeight = 1f;
                 return;
             }
@@ -866,6 +865,25 @@ namespace Player.Control
         }
 
         private void ResetReloadParameter() => animator.SetBool(reloadParamHash, false);
+
+        private void TriggerReload()
+        {
+            animator.SetBool(reloadParamHash, true);
+            Invoke(nameof(ResetReloadParameter), 0.15f);
+
+            if (currentWeaponData != null && Time.time - lastReloadSoundTime > 0.5f)
+            {
+                lastReloadSoundTime = Time.time;
+                if (EndlessRunner.Audio.AudioManager.Instance != null)
+                {
+                    EndlessRunner.Audio.AudioManager.Instance.PlayWeaponSound(currentWeaponData.weaponID, EndlessRunner.Audio.WeaponSoundType.Reload, currentWeaponData.audioReload);
+                }
+                else if (audioSource != null && currentWeaponData.audioReload != null)
+                {
+                    audioSource.PlayOneShot(currentWeaponData.audioReload, weaponVolume);
+                }
+            }
+        }
 
         private void UpdateLayerWeights()
         {
@@ -1200,10 +1218,28 @@ namespace Player.Control
             if (Time.timeSinceLevelLoad < 0.5f) return;
             if (ae.floatParameter < 0.1f) return;
 
-            if (audioSource == null || currentWeaponData == null) return;
+            if (currentWeaponData == null) return;
 
-            if (ae.stringParameter == "MagOut" && currentWeaponData.audioMagOut != null) audioSource.PlayOneShot(currentWeaponData.audioMagOut, weaponVolume);
-            else if (ae.stringParameter == "MagIn" && currentWeaponData.audioMagIn != null) audioSource.PlayOneShot(currentWeaponData.audioMagIn, weaponVolume);
+            bool hasFullReloadClip = currentWeaponData.audioReload != null
+                || EndlessRunner.Audio.AudioManager.Instance?.Database?.GetWeaponProfile(currentWeaponData.weaponID)?.reloadClip != null;
+
+            if (!hasFullReloadClip)
+            {
+                if (ae.stringParameter == "MagOut")
+                {
+                    if (EndlessRunner.Audio.AudioManager.Instance != null)
+                        EndlessRunner.Audio.AudioManager.Instance.PlayWeaponSound(currentWeaponData.weaponID, EndlessRunner.Audio.WeaponSoundType.MagOut, currentWeaponData.audioMagOut);
+                    else if (audioSource != null && currentWeaponData.audioMagOut != null)
+                        audioSource.PlayOneShot(currentWeaponData.audioMagOut, weaponVolume);
+                }
+                else if (ae.stringParameter == "MagIn")
+                {
+                    if (EndlessRunner.Audio.AudioManager.Instance != null)
+                        EndlessRunner.Audio.AudioManager.Instance.PlayWeaponSound(currentWeaponData.weaponID, EndlessRunner.Audio.WeaponSoundType.MagIn, currentWeaponData.audioMagIn);
+                    else if (audioSource != null && currentWeaponData.audioMagIn != null)
+                        audioSource.PlayOneShot(currentWeaponData.audioMagIn, weaponVolume);
+                }
+            }
 
             // --- THE NEW MATH: Pulling from Reserve Ammo ---
             if (ae.stringParameter == "Refill" || ae.stringParameter == "MagIn")

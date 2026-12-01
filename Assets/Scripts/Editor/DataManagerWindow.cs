@@ -952,7 +952,7 @@ public class DataManagerWindow : EditorWindow
 
                     btnRow.Add(MakeAudioBtn("▶ Fire", () => wpn.audioFire));
                     btnRow.Add(MakeAudioBtn("▶ Auto Fire", () => wpn.audioAutoFire));
-                    btnRow.Add(MakeAudioBtn("▶ Reload", () => wpn.audioMagIn != null ? wpn.audioMagIn : wpn.audioMagOut));
+                    btnRow.Add(MakeAudioBtn("▶ Reload", () => wpn.audioReload != null ? wpn.audioReload : (wpn.audioMagIn != null ? wpn.audioMagIn : wpn.audioMagOut)));
                     btnRow.Add(MakeAudioBtn("▶ Empty Click", () => wpn.audioEmptyClick));
                     btnRow.Add(MakeAudioBtn("▶ Equip", () => wpn.audioEquip));
 

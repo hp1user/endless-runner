@@ -50,6 +50,7 @@ public class WeaponData : ScriptableObject
     public AudioClip audioFire;
     [Tooltip("Optional auto / continuous burst fire sound")]
     public AudioClip audioAutoFire;
+    public AudioClip audioReload;
     public AudioClip audioMagOut;
     public AudioClip audioMagIn;
     public AudioClip audioEmptyClick;
